@@ -38,7 +38,7 @@ services:
     routes:
       - type: rewrite # frontend calls relative /api, so proxy it to the API service
         source: /api/*
-        destination: https://codearena-api.onrender.com/api/*
+        destination: https://codearena-qsu2.onrender.com/api/*
       - type: rewrite # SPA fallback
         source: /*
         destination: /index.html
