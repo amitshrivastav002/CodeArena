@@ -50,7 +50,22 @@ const OTP_TTL_MS =10 * 60_000
 const OTP_MAX_ATTEMPTS = 5
 
 // Sends mail through SMTP_URL (e.g. smtps://user:pass@host) when set; otherwise prints it, for local dev.
+// Hosts like Render's free tier block outbound SMTP, so BREVO_API_KEY (HTTPS) is preferred when set.
+const brevoSendMail = (apiKey, from) => {
+  const [, name = 'CodeArena', email] = /^(?:(.*?)\s*<)?([^<>]+)>?$/.exec(from.trim()) ?? []
+  return async ({ to, subject, text }) => {
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': apiKey, 'content-type': 'application/json' },
+      body: JSON.stringify({ sender: { name, email }, to: [{ email: to }], subject, textContent: text }),
+      signal: AbortSignal.timeout(10_000),
+    })
+    if (!res.ok) throw new Error(`Brevo ${res.status}: ${await res.text()}`)
+  }
+}
+
 const defaultSendMail = () => {
+  if (process.env.BREVO_API_KEY) return brevoSendMail(process.env.BREVO_API_KEY, process.env.MAIL_FROM ?? 'CodeArena <no-reply@codearena.local>')
   const transport = process.env.SMTP_URL ? nodemailer.createTransport(process.env.SMTP_URL) : null
   return async ({ to, subject, text }) => {
     if (transport) await transport.sendMail({ from: process.env.MAIL_FROM ?? 'CodeArena <no-reply@codearena.local>', to, subject, text })
@@ -143,11 +158,9 @@ export function createApp(
       const otp = String(randomInt(100000, 1000000))
       await db.prepare('INSERT OR REPLACE INTO password_resets (email,otpHash,expiresAt,attempts) VALUES (?,?,?,0)')
         .run(email, bcrypt.hashSync(otp, 8), Date.now() + OTP_TTL_MS)
-      try {
-        await sendMail({ to: email, subject: 'Your CodeArena password reset code', text: `Your code is ${otp}. It expires in 10 minutes.` })
-      } catch (e) {
-        console.error('forgot-password mail failed:', e.message)
-      }
+      // Not awaited: a slow mail server must not stall the response (or reveal that the account exists).
+      Promise.resolve(sendMail({ to: email, subject: 'Your CodeArena password reset code', text: `Your code is ${otp}. It expires in 10 minutes.` }))
+        .catch((e) => console.error('forgot-password mail failed:', e.message))
     }
     res.json({ ok: true })
   })
@@ -341,7 +354,7 @@ export function createApp(
   })
 
   app.get('/api/users/:username/profile', async (req, res) => {
-    const user = await db.prepare('SELECT id, name, username, createdAt FROM users WHERE username=?').get(req.params.username)
+    const user = await db.prepare('SELECT id, name, username, role, createdAt FROM users WHERE username=?').get(req.params.username)
     if (!user) return res.status(404).json({ error: 'User not found' })
     const rows = await db.prepare("SELECT problemSlug, verdict FROM submissions WHERE userId=? AND action='submit'").all(user.id)
     const solvedSlugs = new Set(rows.filter((r) => r.verdict === 'Accepted').map((r) => r.problemSlug))
@@ -359,7 +372,7 @@ export function createApp(
     const days = (await db.prepare("SELECT DISTINCT substr(createdAt,1,10) AS d FROM submissions WHERE userId=? AND action='submit' AND verdict='Accepted'").all(user.id)).map((r) => r.d)
     const { current, longest } = streaks(days, new Date().toISOString().slice(0, 10))
     res.json({
-      name: user.name, username: user.username, avatar: (await db.prepare('SELECT avatar FROM users WHERE id=?').get(user.id)).avatar ?? null,
+      name: user.name, username: user.username, role: user.role, avatar: (await db.prepare('SELECT avatar FROM users WHERE id=?').get(user.id)).avatar ?? null,
       joinedAt: user.createdAt, attempts: rows.length, solved: solvedSlugs.size, topics, recent, points, streak: current, longestStreak: longest,
     })
   })
