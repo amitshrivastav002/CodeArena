@@ -4,7 +4,7 @@ import { useAuth } from '../AuthContext'
 
 interface GoogleId {
   initialize: (o: { client_id: string; callback: (r: { credential: string }) => void }) => void
-  renderButton: (el: HTMLElement, o: { theme: string; size: string; width: number; text: string }) => void
+  renderButton: (el: HTMLElement, o: { theme: string; size: string; width: number; text: string; shape: string }) => void
 }
 declare global {
   interface Window {
@@ -33,7 +33,7 @@ export default function GoogleButton({ onDone, onError }: { onDone: () => void; 
         client_id: clientId,
         callback: (r) => loginWithGoogle(r.credential).then(onDone).catch((e) => onError(e instanceof Error ? e.message : 'Google sign-in failed')),
       })
-      id.renderButton(holder.current, { theme: 'outline', size: 'large', width: 320, text: 'continue_with' })
+      id.renderButton(holder.current, { theme: 'outline', size: 'large', width: 320, text: 'signin_with', shape: 'pill' })
     }
     if (window.google) return render()
     let script = document.querySelector<HTMLScriptElement>(`script[src="${SCRIPT}"]`)
@@ -50,8 +50,8 @@ export default function GoogleButton({ onDone, onError }: { onDone: () => void; 
   if (!clientId) return null
   return (
     <div>
-      <p className="my-3 text-center text-xs text-slate-500">or</p>
-      <div ref={holder} aria-label="Sign in with Google" />
+      <p className="my-3 flex items-center gap-4 text-xs text-slate-500 before:h-px before:flex-1 before:bg-white/10 after:h-px after:flex-1 after:bg-white/10">OR</p>
+      <div ref={holder} aria-label="Sign in with Google" className="flex justify-center" />
     </div>
   )
 }

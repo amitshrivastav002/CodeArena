@@ -214,7 +214,7 @@ async function handle(path: string, method: string, body: any, token: string | n
     const recent = [...latest].sort((a, b) => b[1].localeCompare(a[1])).slice(0, 5)
       .map(([slug, at]) => ({ slug, title: problems.find((x) => x.slug === slug)?.title, at }))
     const { current, longest } = streaks(accepted.map((r) => r.createdAt.slice(0, 10)), new Date().toISOString().slice(0, 10))
-    return { name: user.name, username: user.username, avatar: user.avatar, joinedAt: user.createdAt, attempts: rows.length, solved: solvedSlugs.size, topics, recent, points, streak: current, longestStreak: longest }
+    return { name: user.name, username: user.username, role: user.role, avatar: user.avatar, joinedAt: user.createdAt, attempts: rows.length, solved: solvedSlugs.size, topics, recent, points, streak: current, longestStreak: longest }
   }
   if (p === '/leaderboard') {
     return db.users

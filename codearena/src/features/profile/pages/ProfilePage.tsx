@@ -7,6 +7,7 @@ import { useAuth } from '../../auth/AuthContext'
 interface Profile {
   name: string
   username: string
+  role: string
   attempts: number
   solved: number
   topics: Record<string, number>
@@ -161,7 +162,10 @@ export default function ProfilePage() {
               </div>
             )}
             <div className="pb-1">
-              <h1 className="text-2xl font-semibold leading-tight">{data.name}</h1>
+              <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold leading-tight">
+                {data.name}
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${data.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-50 text-indigo-700'}`}>{data.role}</span>
+              </h1>
               <p className="text-sm text-slate-500">@{data.username} · Joined {new Date(data.joinedAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</p>
             </div>
           </div>
