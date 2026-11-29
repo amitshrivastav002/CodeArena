@@ -6,17 +6,14 @@ services:
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/problems
-    # SQLite needs a persistent disk (paid plan); on free tier data resets on every deploy/restart.
-    plan: starter
-    disk:
-      name: data
-      mountPath: /var/data
-      sizeGB: 1
+    plan: free # data lives in Turso (TURSO_URL/TURSO_TOKEN), not on the instance disk
     envVars:
       - key: NODE_VERSION # node:sqlite needs >= 22.5
         value: 22
-      - key: DB_FILE
-        value: /var/data/codearena.db
+      - key: TURSO_URL
+        sync: false # libsql://<db>-<org>.turso.io
+      - key: TURSO_TOKEN
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGIN

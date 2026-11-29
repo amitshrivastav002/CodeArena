@@ -4,7 +4,7 @@ import { createApp } from './app.js'
 import { openDb } from './db.js'
 
 async function start(judge = async () => 'Accepted') {
-  const server = createApp(openDb(':memory:'), { jwtSecret: 'test', judge }).listen(0)
+  const server = createApp(await openDb(':memory:'), { jwtSecret: 'test', judge }).listen(0)
   const base = `http://localhost:${server.address().port}`
   const call = async (path, { token, body } = {}) => {
     const res = await fetch(base + path, {
@@ -83,7 +83,7 @@ test('profile counts solved problems by topic; unknown user is 404', async () =>
 })
 
 test('admin can create and edit problems; learners cannot; hidden tests stay private', async () => {
-  const db = openDb(':memory:')
+  const db = await openDb(':memory:')
   const server = createApp(db, { jwtSecret: 'test', judge: async () => 'Accepted' }).listen(0)
   const base = `http://localhost:${server.address().port}`
   const call = async (method, path, token, body) => {
@@ -96,7 +96,7 @@ test('admin can create and edit problems; learners cannot; hidden tests stay pri
   }
   const learner = (await call('POST', '/api/auth/register', null, user)).data.token
   await call('POST', '/api/auth/register', null, { ...user, username: 'boss', email: 'boss@x.com' })
-  db.prepare("UPDATE users SET role='admin' WHERE username='boss'").run()
+  await db.prepare("UPDATE users SET role='admin' WHERE username='boss'").run()
   // role is read from the token, so log in again to pick up the new role
   const adminToken = (await call('POST', '/api/auth/login', null, { email: 'boss@x.com', password: user.password })).data.token
 
@@ -126,7 +126,7 @@ test('google sign-in creates or reuses a user, and rejects bad or unverified cre
     if (c === 'unverified') return { email: 'ann@x.com', email_verified: false }
     throw new Error('bad token')
   }
-  const server = createApp(openDb(':memory:'), { jwtSecret: 'test', judge: async () => 'Accepted', googleClientId: 'cid', verifyGoogle }).listen(0)
+  const server = createApp(await openDb(':memory:'), { jwtSecret: 'test', judge: async () => 'Accepted', googleClientId: 'cid', verifyGoogle }).listen(0)
   const base = `http://localhost:${server.address().port}`
   const post = async (path, body) => {
     const r = await fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
@@ -145,7 +145,7 @@ test('google sign-in creates or reuses a user, and rejects bad or unverified cre
 })
 
 test('google sign-in reports not configured when no client ID is set', async () => {
-  const server = createApp(openDb(':memory:'), { jwtSecret: 'test', googleClientId: undefined, verifyGoogle: null }).listen(0)
+  const server = createApp(await openDb(':memory:'), { jwtSecret: 'test', googleClientId: undefined, verifyGoogle: null }).listen(0)
   const base = `http://localhost:${server.address().port}`
   const r = await fetch(base + '/api/auth/google', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })
   assert.equal(r.status, 501)
@@ -155,7 +155,7 @@ test('google sign-in reports not configured when no client ID is set', async () 
 
 test('forgot/reset password: OTP works once, wrong or unknown is rejected, old password stops working', async () => {
   const mails = []
-  const server = createApp(openDb(':memory:'), { jwtSecret: 'test', sendMail: async (m) => mails.push(m) }).listen(0)
+  const server = createApp(await openDb(':memory:'), { jwtSecret: 'test', sendMail: async (m) => mails.push(m) }).listen(0)
   const base = `http://localhost:${server.address().port}`
   const post = async (path, body) => {
     const res = await fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })

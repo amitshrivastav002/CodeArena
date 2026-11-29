@@ -56,24 +56,25 @@ const fromBank = (b) => {
 const all = [...problems.map((p) => ({ problem: p, hidden: hidden[p.slug] ?? [] })), ...bank.map(fromBank)]
 
 // Idempotent: adds any problem or test set that is missing, never overwrites existing rows.
-export function seedProblems(db) {
+export async function seedProblems(db) {
   const hasProblem = db.prepare('SELECT 1 FROM problems WHERE slug=?')
   const hasTests = db.prepare('SELECT 1 FROM testcases WHERE problemSlug=?')
-  const insProblem = db.prepare(
-    'INSERT INTO problems (slug,title,difficulty,tags,statement,constraints,hints,examples,starterCode) VALUES (?,?,?,?,?,?,?,?,?)',
-  )
-  const insTest = db.prepare('INSERT INTO testcases (problemSlug,input,expected,visibility) VALUES (?,?,?,?)')
+  const insProblem = 'INSERT INTO problems (slug,title,difficulty,tags,statement,constraints,hints,examples,starterCode) VALUES (?,?,?,?,?,?,?,?,?)'
+  const insTest = 'INSERT INTO testcases (problemSlug,input,expected,visibility) VALUES (?,?,?,?)'
 
-  db.exec('BEGIN')
+  const stmts = []
+  const seen = new Set() // a slug in both lists is seeded once, first definition wins
   for (const { problem: p, hidden: h } of all) {
-    if (!hasProblem.get(p.slug)) {
-      insProblem.run(p.slug, p.title, p.difficulty, JSON.stringify(p.tags), p.statement,
-        JSON.stringify(p.constraints), JSON.stringify(p.hints), JSON.stringify(p.examples), JSON.stringify(p.starterCode))
+    if (seen.has(p.slug)) continue
+    seen.add(p.slug)
+    if (!(await hasProblem.get(p.slug))) {
+      stmts.push({ sql: insProblem, args: [p.slug, p.title, p.difficulty, JSON.stringify(p.tags), p.statement,
+        JSON.stringify(p.constraints), JSON.stringify(p.hints), JSON.stringify(p.examples), JSON.stringify(p.starterCode)] })
     }
-    if (!hasTests.get(p.slug)) {
-      for (const e of p.examples) insTest.run(p.slug, `[${e.input}]`, e.expected, 'visible')
-      for (const [input, expected] of h) insTest.run(p.slug, input, expected, 'hidden')
+    if (!(await hasTests.get(p.slug))) {
+      for (const e of p.examples) stmts.push({ sql: insTest, args: [p.slug, `[${e.input}]`, e.expected, 'visible'] })
+      for (const [input, expected] of h) stmts.push({ sql: insTest, args: [p.slug, input, expected, 'hidden'] })
     }
   }
-  db.exec('COMMIT')
+  if (stmts.length) await db.batch(stmts)
 }
