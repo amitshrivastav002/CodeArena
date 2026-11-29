@@ -22,7 +22,7 @@ export default function SubmissionDetailPage() {
         <span className={s.verdict === 'Accepted' ? 'text-emerald-700' : 'text-rose-700'}>{s.verdict}</span>
       </p>
       <p className="text-sm text-slate-500">{new Date(s.createdAt).toLocaleString()}</p>
-      <pre className="mt-4 overflow-x-auto rounded bg-slate-900 p-4 text-sm text-slate-100">{s.sourceCode}</pre>
+      <pre className="mt-4 overflow-x-auto rounded bg-slate-900 p-4 text-sm text-[#e8edff]">{s.sourceCode}</pre>
     </div>
   )
 }

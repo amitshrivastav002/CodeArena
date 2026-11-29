@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { DifficultyBadge } from '../../../components/Badge'
 import { api } from '../../../lib/api'
 import type { Difficulty, Problem } from '../../../types'
@@ -13,7 +13,7 @@ interface ProblemList {
 }
 
 export default function ProblemsPage() {
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(useSearchParams()[0].get('q') ?? '')
   const [difficulty, setDifficulty] = useState<Difficulty | ''>('')
   const [page, setPage] = useState(1)
 
@@ -61,7 +61,7 @@ export default function ProblemsPage() {
           {data.items.map((p) => (
             <li key={p.slug} className="flex items-center justify-between gap-4 p-4 transition hover:bg-slate-50">
               <div>
-                <Link to={`/problems/${p.slug}`} className="font-medium text-slate-900 hover:text-indigo-700">{p.title}</Link>
+                <Link to={`/problems/${p.slug}`} className="font-medium text-[#e8edff] hover:text-indigo-700">{p.title}</Link>
                 <div className="mt-1.5 flex flex-wrap gap-1">
                   {p.tags.map((t) => (
                     <span key={t} className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{t}</span>

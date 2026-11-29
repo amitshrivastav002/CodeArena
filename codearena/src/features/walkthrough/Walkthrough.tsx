@@ -20,10 +20,10 @@ export default function Walkthrough({ slug }: { slug: string }) {
 
   if (!w) return null
   const s = w.steps[step]
-  const btn = 'rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-slate-200 transition hover:bg-white/15 disabled:opacity-40'
+  const btn = 'rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-[#e8edff] transition hover:bg-white/15 disabled:opacity-40'
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-950 text-slate-200 shadow-2xl shadow-indigo-500/10">
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-950 text-[#e8edff] shadow-2xl shadow-indigo-500/10">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-2">
         <div className="flex gap-1.5" aria-hidden="true">
           <span className="size-3 rounded-full bg-rose-400" />
@@ -62,7 +62,7 @@ export default function Walkthrough({ slug }: { slug: string }) {
       </pre>
 
       <div className="grid gap-3 border-t border-white/10 p-4 sm:grid-cols-2">
-        <p key={step} className="animate-fade-up text-sm leading-6 text-slate-200" aria-live="polite">{s.note}</p>
+        <p key={step} className="animate-fade-up text-sm leading-6 text-[#e8edff]" aria-live="polite">{s.note}</p>
         <dl className="grid grid-cols-2 gap-2 text-xs">
           {Object.entries(s.vars).map(([k, v]) => (
             <div key={k} className="rounded-lg bg-white/5 px-2 py-1.5">

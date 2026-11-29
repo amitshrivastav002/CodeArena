@@ -67,7 +67,7 @@ function EditPanel({ name, username, hasPhoto, onClose }: { name: string; userna
     <section className={`${card} p-6`} aria-labelledby="settings-h">
       <div className="flex items-center justify-between">
         <h2 id="settings-h" className="font-medium">Edit profile</h2>
-        <button onClick={onClose} className="text-sm text-slate-500 hover:text-slate-900">Close</button>
+        <button onClick={onClose} className="text-sm text-slate-500 hover:text-[#e8edff]">Close</button>
       </div>
       <div className="mt-4 space-y-2">
         <label htmlFor="photo" className="block text-sm font-medium text-slate-700">Profile photo</label>
@@ -201,7 +201,7 @@ export default function ProfilePage() {
           <ul className="divide-y divide-slate-100">
             {data.recent.map((r) => (
               <li key={r.slug} className="flex items-center justify-between py-2 text-sm">
-                <Link to={`/problems/${r.slug}`} className="font-medium text-slate-900 hover:text-indigo-700">{r.title}</Link>
+                <Link to={`/problems/${r.slug}`} className="font-medium text-[#e8edff] hover:text-indigo-700">{r.title}</Link>
                 <span className="text-slate-500">{new Date(r.at).toLocaleDateString()}</span>
               </li>
             ))}

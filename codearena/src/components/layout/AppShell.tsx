@@ -5,6 +5,7 @@ export default function AppShell() {
   const { user, logout } = useAuth()
   const links = [
     { to: '/dashboard', label: 'Dashboard' },
+    { to: '/learn', label: 'Learn' },
     { to: '/problems', label: 'Problems' },
     { to: '/submissions', label: 'Submissions' },
     { to: '/leaderboard', label: 'Leaderboard' },
@@ -15,9 +16,9 @@ export default function AppShell() {
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="bg-slate-950 p-4 text-slate-300 md:sticky md:top-0 md:h-screen md:w-60">
+      <aside className="border-r border-fuchsia-500/20 bg-slate-950 p-4 text-slate-300 md:sticky md:top-0 md:h-screen md:w-60">
         <NavLink to="/" className="mb-5 flex items-center gap-2 text-lg font-bold text-white">
-          <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-sky-400 text-sm">{'</>'}</span>
+          <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-fuchsia-500 to-cyan-400 text-sm shadow-[0_0_14px_rgba(217,70,239,0.6)]">{'</>'}</span>
           CodeArena
         </NavLink>
         <nav aria-label="Main" className="flex gap-1 overflow-x-auto md:flex-col">
@@ -26,7 +27,7 @@ export default function AppShell() {
               key={l.to}
               to={l.to}
               className={({ isActive }) =>
-                `${item} ${isActive ? 'bg-indigo-500/20 text-white ring-1 ring-indigo-400/40' : 'hover:bg-white/10 hover:text-white'}`
+                `${item} ${isActive ? 'bg-fuchsia-500/15 text-white ring-1 ring-cyan-400/50 shadow-[0_0_12px_rgba(34,211,238,0.25)]' : 'hover:bg-white/10 hover:text-white'}`
               }
             >
               {l.label}

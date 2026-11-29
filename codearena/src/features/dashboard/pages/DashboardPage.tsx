@@ -80,7 +80,7 @@ export default function DashboardPage() {
               <li key={s.id}>
                 <Link to={`/submissions/${s.id}`} className="flex items-center justify-between gap-3 p-4 text-sm transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-indigo-400">
                   <span className="min-w-0">
-                    <span className="block truncate font-medium text-slate-900">{s.problemTitle}</span>
+                    <span className="block truncate font-medium text-[#e8edff]">{s.problemTitle}</span>
                     <span className="text-xs text-slate-500">{s.language} · {new Date(s.createdAt).toLocaleDateString()}</span>
                   </span>
                   <Verdict value={s.verdict} />

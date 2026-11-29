@@ -34,8 +34,8 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     }
   }
 
-  const input = 'peer w-full rounded-2xl border-0 bg-slate-100 px-4 pb-2 pt-6 text-base text-slate-900 placeholder-transparent shadow-sm focus:outline-2 focus:outline-indigo-400'
-  const floatLabel = 'pointer-events-none absolute left-4 top-2 text-xs text-slate-500'
+  const input = 'peer w-full rounded-2xl border-0 bg-[#e8eefc] px-4 pb-2 pt-6 text-base text-[#0b1230] placeholder-transparent shadow-sm focus:outline-2 focus:outline-indigo-400'
+  const floatLabel = 'pointer-events-none absolute left-4 top-2 text-xs text-[#64748b]'
   return (
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[radial-gradient(ellipse_at_20%_50%,#1e3a8a_0%,#0b1230_45%,#050816_100%)] p-4">
       <form onSubmit={onSubmit} aria-busy={busy} className="animate-fade-up w-full max-w-md space-y-4 rounded-[2rem] border border-white/10 bg-slate-900/70 p-8 text-slate-300 shadow-2xl backdrop-blur sm:p-10">
@@ -82,7 +82,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               onClick={() => setShowPassword((v) => !v)}
               aria-pressed={showPassword}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute inset-y-0 right-0 px-4 text-xs font-medium text-slate-500 hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-indigo-400"
+              className="absolute inset-y-0 right-0 px-4 text-xs font-medium text-[#64748b] hover:text-indigo-500 focus-visible:outline-2 focus-visible:outline-indigo-400"
             >
               {showPassword ? 'Hide' : 'Show'}
             </button>

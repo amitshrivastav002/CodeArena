@@ -5,6 +5,7 @@ import LandingPage from '../features/landing/pages/LandingPage'
 import LoginPage from '../features/auth/pages/LoginPage'
 import RegisterPage from '../features/auth/pages/RegisterPage'
 import ForgotPasswordPage from '../features/auth/pages/ForgotPasswordPage'
+import LearnPage from '../features/learn/LearnPage'
 import DashboardPage from '../features/dashboard/pages/DashboardPage'
 import ProblemsPage from '../features/problems/pages/ProblemsPage'
 import WorkspacePage from '../features/workspace/pages/WorkspacePage'
@@ -30,14 +31,15 @@ export const router = createBrowserRouter([
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
+      { path: '/learn', element: <LearnPage /> },
       { path: '/problems', element: <ProblemsPage /> },
+      { path: '/problems/:slug', element: <WorkspacePage /> },
       { path: '/profile/:username', element: <ProfilePage /> },
       { path: '/leaderboard', element: <LeaderboardPage /> },
       {
         element: <ProtectedRoute />,
         children: [
           { path: '/dashboard', element: <DashboardPage /> },
-          { path: '/problems/:slug', element: <WorkspacePage /> },
           { path: '/submissions', element: <SubmissionsPage /> },
           { path: '/submissions/:id', element: <SubmissionDetailPage /> },
         ],
